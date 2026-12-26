@@ -111,13 +111,13 @@ final class TypographyExtension extends AbstractExtension
      *
      * @param bool $escape_input
      *   Escape the value before typography, unless the template marks it as
-     *   HTML with `|raw`. Off by default, because it turns the markup of a
-     *   rich-text value printed without `|raw` into visible text.
+     *   HTML with `|raw`. Pass `false` only for templates that still print
+     *   rich text without `|raw`: a plain-text value then keeps its markup.
      */
     public function __construct(
         string|array $config = '',
         ?callable $locale_resolver = null,
-        bool $escape_input = false,
+        bool $escape_input = true,
     ) {
         $this->config = $config;
         $this->localeResolver = $locale_resolver;
@@ -129,8 +129,8 @@ final class TypographyExtension extends AbstractExtension
         $options = ['is_safe' => ['html']];
         if ($this->escapeInput) {
             // `is_safe` covers the output only, and it stops Twig from
-            // escaping the result. With `pre_escape` Twig escapes the input at compile time, except where it
-            // is already safe (`|raw`, a literal, a `Markup` object). Only the
+            // escaping the result. With `pre_escape` Twig escapes the input at
+            // compile time, except where it is already safe (`|raw`, a literal, a `Markup` object). Only the
             // compiler sees `|raw`; at run time the value is a plain string.
             $options['pre_escape'] = 'html';
         }

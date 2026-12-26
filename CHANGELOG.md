@@ -6,13 +6,19 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `|typography` escapes its input. A plain-text value that carries
+  markup now prints as text. Before, `<img onerror=…>` in a title ran in the
+  browser, also with Twig's `autoescape: 'html'`. Rich text needs `|raw` directly
+  before the filter: `{{ body|raw|typography }}`, which prints the same HTML on
+  1.x. Clear the compiled templates after the upgrade. Steps: README, "Upgrade
+  from 1.x" (#32).
+
 ### Added
 
-- `TypographyExtension` takes a third argument, `escape_input` (default `false`).
-  With `true`, `|typography` escapes its input before typography, so a plain-text
-  value that carries markup prints as text. Rich text needs `|raw` directly
-  before the filter: `{{ body|raw|typography }}`. Clear the compiled templates
-  after you change it. With the default, nothing changes (#32).
+- `TypographyExtension` takes a third argument, `escape_input` (default `true`).
+  `false` keeps the behavior of 1.x for a project whose templates are not ready.
 
 ## [1.5.0] - 2026-10-09
 
