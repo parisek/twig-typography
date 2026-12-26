@@ -71,6 +71,36 @@ rather than breaking the render.
 The filter is `is_safe: html` — its output may contain `<sup>`, `<span class="…">`,
 and similar markup, and is emitted unescaped.
 
+### Escape the input
+
+`is_safe` makes Twig trust the input too. A plain-text value that carries markup
+goes through the filter, also with `autoescape: 'html'`. Pass `escape_input: true`
+to close that:
+
+```php
+$twig->addExtension(new TypographyExtension('', fn () => $currentLocale, escape_input: true));
+```
+
+```twig
+{{ title|typography }}          {# plain text: escaped, then typeset #}
+{{ body|raw|typography }}       {# rich text: markup stays #}
+```
+
+- The option is off by default. It changes the output of every rich-text value
+  that a template prints without `|raw`.
+- It does not depend on Twig's `autoescape` option. Turn on both together.
+- `|raw` must come directly before `|typography`. A string literal, a
+  `Twig\Markup` object and the output of an HTML-safe function or filter need
+  no `|raw`.
+- Do not use the filter in an attribute, with or without the option. Its output
+  can hold a plain `"`. Print an attribute value without `|typography`.
+- A value that already holds entities (`Q&amp;A`) is escaped twice. Decode it
+  before the template, or print it with `|raw` after you sanitise it.
+- Clear the compiled templates after you change the option. Twig does not
+  include it in the cache key, so an old compiled template keeps the old
+  behavior. For the same reason, two environments in one process must not render
+  the same template with different values of the option.
+
 ## Configuration
 
 The package ships one bundled settings file — `typography.yml`, at the

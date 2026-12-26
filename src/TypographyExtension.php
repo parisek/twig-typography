@@ -29,6 +29,9 @@ final class TypographyExtension extends AbstractExtension
      */
     private $localeResolver;
 
+    /** Whether Twig escapes the value before it reaches the filter. */
+    private readonly bool $escapeInput;
+
     /**
      * Settings objects already built for this instance, keyed by everything
      * that can change one: the locale candidates, `$use_defaults`, and the
@@ -105,21 +108,35 @@ final class TypographyExtension extends AbstractExtension
      *
      * @param (callable(): string)|null $locale_resolver
      *   Supplies the current locale. Absent means no language layer.
+     *
+     * @param bool $escape_input
+     *   Escape the value before typography, unless the template marks it as
+     *   HTML with `|raw`. Off by default, because it turns the markup of a
+     *   rich-text value printed without `|raw` into visible text.
      */
-    public function __construct(string|array $config = '', ?callable $locale_resolver = null)
-    {
+    public function __construct(
+        string|array $config = '',
+        ?callable $locale_resolver = null,
+        bool $escape_input = false,
+    ) {
         $this->config = $config;
         $this->localeResolver = $locale_resolver;
+        $this->escapeInput = $escape_input;
     }
 
     public function getFilters(): array
     {
+        $options = ['is_safe' => ['html']];
+        if ($this->escapeInput) {
+            // `is_safe` makes Twig trust the input too. `pre_escape` closes
+            // that: Twig escapes the input at compile time, except where it
+            // is already safe (`|raw`, a literal, a `Markup` object). Only the
+            // compiler sees `|raw`; at run time the value is a plain string.
+            $options['pre_escape'] = 'html';
+        }
+
         return [
-            new TwigFilter(
-                'typography',
-                $this->applyTypography(...),
-                ['is_safe' => ['html']],
-            ),
+            new TwigFilter('typography', $this->applyTypography(...), $options),
         ];
     }
 

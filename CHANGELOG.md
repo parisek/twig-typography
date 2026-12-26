@@ -6,6 +6,14 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `TypographyExtension` takes a third argument, `escape_input` (default `false`).
+  With `true`, `|typography` escapes its input before typography, so a plain-text
+  value that carries markup prints as text. Rich text needs `|raw` directly
+  before the filter: `{{ body|raw|typography }}`. Clear the compiled templates
+  after you change it. With the default, nothing changes (#32).
+
 ## [1.5.0] - 2026-10-09
 
 ### Changed
