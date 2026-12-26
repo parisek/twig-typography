@@ -24,7 +24,7 @@ A Twig extension exposing one filter, `|typography`, that wraps [`mundschenk-at/
 - `.github/workflows/tests.yml` + `dependency-review.yml` (`release-stamp.yml` + `release.yml` cover releases, see below).
 - `docs/adr/` may be kept under `docs/` — `.gitignore` ignores `/docs/*` except `!/docs/adr/`. `.gitattributes` excludes `/docs` from the published Composer archive either way.
 
-Constructor: `(string|array $config = '', ?callable $locale_resolver = null)`.
+Constructor: `(string|array $config = '', ?callable $locale_resolver = null, bool $escape_input = false)`.
 
 `$config` shapes (all project overrides, not defaults):
 - `''` — no project overrides.
@@ -34,6 +34,8 @@ Constructor: `(string|array $config = '', ?callable $locale_resolver = null)`.
 The bundled `typography.yml` house policy applies on every render regardless of `$config`; `$config` only layers project-specific overrides on top, it no longer gates whether typography runs at all. Consequence for `parisek/styleguide`, which passes a `typography_config` path that may not exist yet: on a missing file it now gets the house policy (plus per-language typesetting if it also passes `$locale_resolver`), not raw `Settings(true)` defaults.
 
 `$locale_resolver`: a zero-arg callable returning the active locale (e.g. `cs_CZ`); omitting it disables the per-language layer.
+
+`$escape_input`: registers the filter with `pre_escape: html`. Twig applies that at compile time, also with `autoescape` off, and not in its cache key: a test that compares both values needs a different template name for each.
 
 PHP ^8.3. `mundschenk-at/php-typography` ^6.0 || ^7.0 (7.x renamed `set_url_wrap` and `set_email_wrap`; `TypographyExtension::applySetting()` maps both ways). Twig ^3.27 || ^4.0 (forward-compat to Twig 4 alpha; signal-only in CI). Symfony YAML 6/7/8.
 
