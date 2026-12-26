@@ -128,8 +128,8 @@ final class TypographyExtension extends AbstractExtension
     {
         $options = ['is_safe' => ['html']];
         if ($this->escapeInput) {
-            // `is_safe` makes Twig trust the input too. `pre_escape` closes
-            // that: Twig escapes the input at compile time, except where it
+            // `is_safe` covers the output only, and it stops Twig from
+            // escaping the result. With `pre_escape` Twig escapes the input at compile time, except where it
             // is already safe (`|raw`, a literal, a `Markup` object). Only the
             // compiler sees `|raw`; at run time the value is a plain string.
             $options['pre_escape'] = 'html';

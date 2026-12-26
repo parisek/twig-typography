@@ -73,8 +73,9 @@ and similar markup, and is emitted unescaped.
 
 ### Escape the input
 
-`is_safe` makes Twig trust the input too. A plain-text value that carries markup
-goes through the filter, also with `autoescape: 'html'`. Pass `escape_input: true`
+`is_safe` describes the output. Twig does not escape the input of such a filter
+on its own, so a plain-text value that carries markup keeps it, also with
+`autoescape: 'html'`. Pass `escape_input: true`
 to close that:
 
 ```php
@@ -88,6 +89,8 @@ $twig->addExtension(new TypographyExtension('', fn () => $currentLocale, escape_
 
 - The option is off by default. It changes the output of every rich-text value
   that a template prints without `|raw`.
+- Twig applies it when it compiles a template. A direct PHP call of
+  `applyTypography()` does not escape.
 - It does not depend on Twig's `autoescape` option. Turn on both together.
 - `|raw` must come directly before `|typography`. A string literal, a
   `Twig\Markup` object and the output of an HTML-safe function or filter need
