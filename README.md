@@ -71,23 +71,27 @@ rather than breaking the render.
 The filter is `is_safe: html` — its output may contain `<sup>`, `<span class="…">`,
 and similar markup, and is emitted unescaped.
 
-### The input is escaped
+### Escape the input
 
 `is_safe` describes the output. Twig does not escape the input of such a filter
-on its own, also not with `autoescape: 'html'`. The package does it, so a
-plain-text value that carries markup prints as text:
+on its own, so a plain-text value that carries markup keeps it, also with
+`autoescape: 'html'`. Pass `escape_input: true`
+to close that:
+
+```php
+$twig->addExtension(new TypographyExtension('', fn () => $currentLocale, escape_input: true));
+```
 
 ```twig
 {{ title|typography }}          {# plain text: escaped, then typeset #}
 {{ body|raw|typography }}       {# rich text: markup stays #}
 ```
 
-`|raw` does not clean a value. Use it only for HTML that your CMS or your code
-has sanitised.
-
+- The option is off by default. It changes the output of every rich-text value
+  that a template prints without `|raw`.
 - Twig applies it when it compiles a template. A direct PHP call of
   `applyTypography()` does not escape.
-- It does not depend on Twig's `autoescape` option. Keep both on.
+- It does not depend on Twig's `autoescape` option. Turn on both together.
 - `|raw` must come directly before `|typography`. A string literal, a
   `Twig\Markup` object and the output of an HTML-safe function or filter need
   no `|raw`.
@@ -99,23 +103,6 @@ has sanitised.
   include it in the cache key, so an old compiled template keeps the old
   behavior. For the same reason, two environments in one process must not render
   the same template with different values of the option.
-
-### Upgrade from 1.x
-
-1.x did not escape the input. Before you require `^2.0`:
-
-1. Find every `|typography` on a value that holds HTML (a WYSIWYG field, a text
-   with a link) and add `|raw` before it. `{{ body|raw|typography }}` prints the
-   same HTML on 1.x, so you can do this step first.
-2. Decode values that already hold entities.
-3. Upgrade and clear the compiled templates.
-
-A project that cannot do step 1 yet passes `escape_input: false` and keeps the
-output of 1.x, with its hole:
-
-```php
-$twig->addExtension(new TypographyExtension('', fn () => $currentLocale, escape_input: false));
-```
 
 ## Configuration
 

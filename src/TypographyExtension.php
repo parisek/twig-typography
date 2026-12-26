@@ -111,13 +111,13 @@ final class TypographyExtension extends AbstractExtension
      *
      * @param bool $escape_input
      *   Escape the value before typography, unless the template marks it as
-     *   HTML with `|raw`. Pass `false` only for templates that still print
-     *   rich text without `|raw`: a plain-text value then keeps its markup.
+     *   HTML with `|raw`. Off by default, because it turns the markup of a
+     *   rich-text value printed without `|raw` into visible text.
      */
     public function __construct(
         string|array $config = '',
         ?callable $locale_resolver = null,
-        bool $escape_input = true,
+        bool $escape_input = false,
     ) {
         $this->config = $config;
         $this->localeResolver = $locale_resolver;

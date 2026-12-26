@@ -53,7 +53,7 @@ final class EscapeInputTest extends TestCase
 
     #[Test]
     #[DataProvider('autoescapeModes')]
-    public function false_leaves_markup_alone(string|false $autoescape): void
+    public function the_default_leaves_markup_alone(string|false $autoescape): void
     {
         self::assertSame(
             '<img src="x" onerror="alert(1)"> T',
@@ -76,15 +76,6 @@ final class EscapeInputTest extends TestCase
     public function a_value_marked_as_html_keeps_its_markup(string $template, mixed $value, string|false $autoescape): void
     {
         self::assertSame('<b>a</b>', $this->render($template, $value, true, $autoescape));
-    }
-
-    #[Test]
-    public function the_default_escapes(): void
-    {
-        $twig = new Environment(new ArrayLoader(['default' => '{{ v|typography }}']));
-        $twig->addExtension(new TypographyExtension());
-
-        self::assertStringNotContainsString('<img', $twig->render('default', ['v' => self::INJECTION]));
     }
 
     #[Test]
